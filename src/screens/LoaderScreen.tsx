@@ -49,7 +49,7 @@ export function LoaderScreen({onComplete}: LoaderScreenProps) {
   return (
     <View style={styles.LoaderScreenFacetChassis}>
       <ImageBackground
-        source={icons.loaderBg}
+        source={require('../assets/images/bcn-guest-stay-onboard-b3.png')}
         style={styles.LoaderScreenBackground}
         resizeMode="cover">
         <ScrollView
@@ -66,7 +66,7 @@ export function LoaderScreen({onComplete}: LoaderScreenProps) {
 
             <View style={styles.LoaderScreenBrandingFiligree}>
               <Text style={styles.LoaderScreenTitleFiligree}>
-                Barcelona Guest Stay Casino
+                Barcelona Guest Stay
               </Text>
               <Text style={styles.LoaderScreenSubtitleFiligree}>
                 Hotel Companion App

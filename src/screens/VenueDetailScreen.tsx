@@ -7,8 +7,10 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {PrimaryButton} from '../components/buttons/PrimaryButton';
 import {ScrollScreenHeader} from '../components/nav/ScrollScreenHeader';
@@ -31,7 +33,12 @@ const MAX_GUESTS = 20;
 export function VenueDetailScreen({venueId}: VenueDetailScreenProps) {
   const {goBack} = useAppNavigation();
   const {saveReservation} = useApp();
+  const {width, height} = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const venue = getVenueById(venueId);
+  const isLandscape = width > height;
+  const sheetMaxHeight = height - insets.top - (isLandscape ? 24 : 64);
+  const sheetPaddingBottom = Math.max(32, insets.bottom);
 
   const [bookingStep, setBookingStep] = useState<BookingStep>('none');
   const [guests, setGuests] = useState(2);
@@ -101,118 +108,154 @@ export function VenueDetailScreen({venueId}: VenueDetailScreenProps) {
         visible={bookingStep !== 'none'}
         transparent
         animationType="slide"
+        statusBarTranslucent
         onRequestClose={closeBooking}>
-        <View style={styles.VenueDetailModalBackdrop}>
+        <View
+          style={[
+            styles.VenueDetailModalBackdrop,
+            isLandscape && styles.VenueDetailModalBackdropLandscape,
+          ]}>
           <Pressable
             style={styles.VenueDetailModalBackdropPress}
             onPress={closeBooking}
           />
           {bookingStep === 'form' ? (
-            <View style={styles.VenueDetailBookingSheet}>
-              <Text style={styles.VenueDetailSheetTitleFiligree}>
-                Booking Details
-              </Text>
-
-              <Text style={styles.VenueDetailFieldLabelFiligree}>Guests</Text>
-              <View style={styles.VenueDetailStepperRow}>
-                <Pressable
-                  onPress={() =>
-                    setGuests(current => Math.max(MIN_GUESTS, current - 1))
-                  }
-                  style={({pressed}) => [
-                    styles.VenueDetailStepperButton,
-                    pressed && styles.VenueDetailStepperPressedDim,
-                  ]}>
-                  <Text style={styles.VenueDetailStepperSymbolFiligree}>−</Text>
-                </Pressable>
-                <Text style={styles.VenueDetailStepperValueFiligree}>
-                  {guests}
+            <View
+              style={[
+                styles.VenueDetailBookingSheet,
+                isLandscape && styles.VenueDetailSheetLandscape,
+                {
+                  maxHeight: sheetMaxHeight,
+                  paddingBottom: sheetPaddingBottom,
+                },
+              ]}>
+              <ScrollView
+                bounces={false}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={isLandscape}>
+                <Text style={styles.VenueDetailSheetTitleFiligree}>
+                  Booking Details
                 </Text>
-                <Pressable
-                  onPress={() =>
-                    setGuests(current => Math.min(MAX_GUESTS, current + 1))
-                  }
-                  style={({pressed}) => [
-                    styles.VenueDetailStepperButton,
-                    pressed && styles.VenueDetailStepperPressedDim,
-                  ]}>
-                  <Text style={styles.VenueDetailStepperSymbolFiligree}>+</Text>
-                </Pressable>
-              </View>
 
-              <Text style={styles.VenueDetailFieldLabelFiligree}>Date</Text>
-              <TextInput
-                value={date}
-                onChangeText={setDate}
-                placeholder="DD/MM/YYYY"
-                placeholderTextColor={colors.body}
-                style={styles.VenueDetailFieldInput}
-              />
-
-              <Text style={styles.VenueDetailFieldLabelFiligree}>Time</Text>
-              <TextInput
-                value={time}
-                onChangeText={setTime}
-                placeholder="HH:MM"
-                placeholderTextColor={colors.body}
-                style={styles.VenueDetailFieldInput}
-              />
-
-              <View style={styles.VenueDetailSheetActions}>
-                <Pressable
-                  onPress={closeBooking}
-                  style={({pressed}) => [
-                    styles.VenueDetailSheetSecondaryButton,
-                    pressed && styles.VenueDetailStepperPressedDim,
-                  ]}>
-                  <Text style={styles.VenueDetailSheetSecondaryLabelFiligree}>
-                    Cancel
+                <Text style={styles.VenueDetailFieldLabelFiligree}>Guests</Text>
+                <View style={styles.VenueDetailStepperRow}>
+                  <Pressable
+                    onPress={() =>
+                      setGuests(current => Math.max(MIN_GUESTS, current - 1))
+                    }
+                    style={({pressed}) => [
+                      styles.VenueDetailStepperButton,
+                      pressed && styles.VenueDetailStepperPressedDim,
+                    ]}>
+                    <Text style={styles.VenueDetailStepperSymbolFiligree}>
+                      −
+                    </Text>
+                  </Pressable>
+                  <Text style={styles.VenueDetailStepperValueFiligree}>
+                    {guests}
                   </Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleBook}
-                  disabled={!canBook}
-                  style={({pressed}) => [
-                    styles.VenueDetailSheetPrimaryButton,
-                    !canBook && styles.VenueDetailSheetPrimaryButtonDisabled,
-                    pressed && canBook && styles.VenueDetailStepperPressedDim,
-                  ]}>
-                  <Text style={styles.VenueDetailSheetPrimaryLabelFiligree}>
-                    Book
-                  </Text>
-                </Pressable>
-              </View>
+                  <Pressable
+                    onPress={() =>
+                      setGuests(current => Math.min(MAX_GUESTS, current + 1))
+                    }
+                    style={({pressed}) => [
+                      styles.VenueDetailStepperButton,
+                      pressed && styles.VenueDetailStepperPressedDim,
+                    ]}>
+                    <Text style={styles.VenueDetailStepperSymbolFiligree}>
+                      +
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <Text style={styles.VenueDetailFieldLabelFiligree}>Date</Text>
+                <TextInput
+                  value={date}
+                  onChangeText={setDate}
+                  placeholder="DD/MM/YYYY"
+                  placeholderTextColor={colors.body}
+                  style={styles.VenueDetailFieldInput}
+                />
+
+                <Text style={styles.VenueDetailFieldLabelFiligree}>Time</Text>
+                <TextInput
+                  value={time}
+                  onChangeText={setTime}
+                  placeholder="HH:MM"
+                  placeholderTextColor={colors.body}
+                  style={styles.VenueDetailFieldInput}
+                />
+
+                <View style={styles.VenueDetailSheetActions}>
+                  <Pressable
+                    onPress={closeBooking}
+                    style={({pressed}) => [
+                      styles.VenueDetailSheetSecondaryButton,
+                      pressed && styles.VenueDetailStepperPressedDim,
+                    ]}>
+                    <Text style={styles.VenueDetailSheetSecondaryLabelFiligree}>
+                      Cancel
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleBook}
+                    disabled={!canBook}
+                    style={({pressed}) => [
+                      styles.VenueDetailSheetPrimaryButton,
+                      !canBook && styles.VenueDetailSheetPrimaryButtonDisabled,
+                      pressed && canBook && styles.VenueDetailStepperPressedDim,
+                    ]}>
+                    <Text style={styles.VenueDetailSheetPrimaryLabelFiligree}>
+                      Book
+                    </Text>
+                  </Pressable>
+                </View>
+              </ScrollView>
             </View>
           ) : (
-            <View style={styles.VenueDetailConfirmSheet}>
-              <Text style={styles.VenueDetailSheetTitleFiligree}>
-                Booking Confirmed
-              </Text>
-              <Text style={styles.VenueDetailConfirmMessageFiligree}>
-                Your reservation has been placed. We look forward to your visit.
-              </Text>
-              <View style={styles.VenueDetailSheetActions}>
-                <Pressable
-                  onPress={closeBooking}
-                  style={({pressed}) => [
-                    styles.VenueDetailSheetSecondaryButton,
-                    pressed && styles.VenueDetailStepperPressedDim,
-                  ]}>
-                  <Text style={styles.VenueDetailSheetSecondaryLabelFiligree}>
-                    Cancel
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={closeBooking}
-                  style={({pressed}) => [
-                    styles.VenueDetailSheetPrimaryButton,
-                    pressed && styles.VenueDetailStepperPressedDim,
-                  ]}>
-                  <Text style={styles.VenueDetailSheetPrimaryLabelFiligree}>
-                    Confirm
-                  </Text>
-                </Pressable>
-              </View>
+            <View
+              style={[
+                styles.VenueDetailConfirmSheet,
+                isLandscape && styles.VenueDetailSheetLandscape,
+                {
+                  maxHeight: sheetMaxHeight,
+                  paddingBottom: sheetPaddingBottom,
+                },
+              ]}>
+              <ScrollView
+                bounces={false}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={isLandscape}>
+                <Text style={styles.VenueDetailSheetTitleFiligree}>
+                  Booking Confirmed
+                </Text>
+                <Text style={styles.VenueDetailConfirmMessageFiligree}>
+                  Your reservation has been placed. We look forward to your
+                  visit.
+                </Text>
+                <View style={styles.VenueDetailSheetActions}>
+                  <Pressable
+                    onPress={closeBooking}
+                    style={({pressed}) => [
+                      styles.VenueDetailSheetSecondaryButton,
+                      pressed && styles.VenueDetailStepperPressedDim,
+                    ]}>
+                    <Text style={styles.VenueDetailSheetSecondaryLabelFiligree}>
+                      Cancel
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={closeBooking}
+                    style={({pressed}) => [
+                      styles.VenueDetailSheetPrimaryButton,
+                      pressed && styles.VenueDetailStepperPressedDim,
+                    ]}>
+                    <Text style={styles.VenueDetailSheetPrimaryLabelFiligree}>
+                      Confirm
+                    </Text>
+                  </Pressable>
+                </View>
+              </ScrollView>
             </View>
           )}
         </View>
@@ -275,15 +318,18 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  VenueDetailModalBackdropLandscape: {
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+  },
   VenueDetailModalBackdropPress: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
   },
 
   VenueDetailBookingSheet: {
     backgroundColor: colors.nearbyCard,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    paddingBottom: 32,
     paddingHorizontal: 24,
     paddingTop: 24,
   },
@@ -291,9 +337,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.nearbyCard,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    paddingBottom: 32,
     paddingHorizontal: 24,
     paddingTop: 24,
+  },
+  VenueDetailSheetLandscape: {
+    borderRadius: 16,
   },
   VenueDetailSheetTitleFiligree: {
     color: colors.cream,

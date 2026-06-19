@@ -34,7 +34,7 @@ export function OnboardingScreen({onComplete}: OnboardingScreenProps) {
 
   return (
     <ImageBackground
-      source={step.image}
+      source={require('../assets/images/bcn-guest-stay-onboard-b3.png')}
       style={styles.OnboardingScreenFacetChassis}
       resizeMode="cover">
       <ScrollView

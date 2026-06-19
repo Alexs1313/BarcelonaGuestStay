@@ -21,12 +21,6 @@ export function SettingsScreen() {
     useApp();
   const [cancelVisibleModal, setCancelVisibleModal] = useState(false);
 
-  const handleShare = async () => {
-    Linking.openURL(
-      'https://apps.apple.com/us/app/barcelona-guest-stay-casino/id6781605509',
-    );
-  };
-
   const closeCancelModal = () => setCancelVisibleModal(false);
 
   const handleConfirmCancel = () => {
@@ -51,20 +45,6 @@ export function SettingsScreen() {
               thumbColor={colors.cream}
               ios_backgroundColor={colors.nearbyMuted}
             />
-          </View>
-
-          <View style={styles.SettingsDivider} />
-
-          <View style={styles.SettingsRow}>
-            <Text style={styles.SettingsRowLabelFiligree}>Share App</Text>
-            <Pressable
-              onPress={handleShare}
-              style={({pressed}) => [
-                styles.SettingsActionButton,
-                pressed && styles.SettingsPressedDim,
-              ]}>
-              <Text style={styles.SettingsActionButtonLabel}>Share</Text>
-            </Pressable>
           </View>
 
           <View style={styles.SettingsDivider} />
