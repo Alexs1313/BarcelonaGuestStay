@@ -1,4 +1,4 @@
-package com.barcelonagueststay
+package com.gueststay.barcelona.guide
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

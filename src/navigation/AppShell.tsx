@@ -103,7 +103,7 @@ export function AppShell() {
 
 const styles = StyleSheet.create({
   AppShellFacetChassis: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.nearbySurface,
     flex: 1,
   },
   AppShellContent: {

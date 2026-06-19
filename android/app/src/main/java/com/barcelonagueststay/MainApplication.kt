@@ -1,4 +1,4 @@
-package com.barcelonagueststay
+package com.gueststay.barcelona.guide
 
 import android.app.Application
 import com.facebook.react.PackageList

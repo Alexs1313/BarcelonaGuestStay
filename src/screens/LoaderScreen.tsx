@@ -66,7 +66,7 @@ export function LoaderScreen({onComplete}: LoaderScreenProps) {
 
             <View style={styles.LoaderScreenBrandingFiligree}>
               <Text style={styles.LoaderScreenTitleFiligree}>
-                Barcelona Guest Stay
+                Guest Stay Barcelona Guide
               </Text>
               <Text style={styles.LoaderScreenSubtitleFiligree}>
                 Hotel Companion App
